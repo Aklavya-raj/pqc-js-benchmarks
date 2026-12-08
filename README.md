@@ -4,16 +4,19 @@ This artifact contains the Node.js harness for ML-KEM-768 and ML-DSA-65 in the p
 
 ## Quick start: regenerate the paper's tables and figures (no re-measurement, about one minute)
 
-From the repository root, use Node.js 22 with npm and a Python 3.12 environment with pip. To create a Python environment on Linux or macOS, run `python3 -m venv .venv && . .venv/bin/activate`.
+Run these from the repository root. You need npm and Python 3.10 or newer.
 
 ```sh
-npm ci && pip install -r requirements.txt
-npm run tables      # tables/table3.md and tables/table4.md, plus their .tex files
-npm run figures     # figures-out/fig1.pdf and figures-out/fig2.pdf
-npm run check       # currently exits 1 for the two Table III differences below
+npm ci
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+npm run tables      # Tables III and IV -> tables/table3.md, tables/table4.md (+ .tex)
+npm run figures     # Fig. 1 and Fig. 2 -> figures-out/fig1.pdf, figures-out/fig2.pdf
+npm run check       # every number printed in the paper vs results/ (OK/MISMATCH)
 ```
 
-The check confirms the summary copy matches byte for byte, then compares Tables III–IV and Section VII with the archive. It currently reports 61 of 63 values matching. In Table III the ML-KEM NTT IQR rounds to 0.19 µs in the archive and appears as 0.20 µs in the paper. The rebuilt-control median rounds to 13.40 µs and appears as 13.41 µs. Either discrepancy makes the command exit with status 1. To check the summary copy separately, run `python3 tools/check_copy.py`.
+The measurements used Node.js 22, and `nvm use` reads that version from `.nvmrc`. Newer Node versions also run the quick start, but `npm ci` prints a harmless `EBADENGINE` warning.
+
+`npm run check` compares each value in Tables III–IV and Section VII with `results/summary.json` and then checks that `benchmark_results.json` matches it byte for byte. It reports 65 of 65 values matching and exits with status 1 on any mismatch. Each value is rounded once, directly from full precision. The draft paper printed 0.20 µs for the ML-KEM NTT IQR and 13.41 µs for the rebuilt-control median in Table III. It had rounded the data (0.1947 and 13.4046) to three decimals before rounding to two. The correct values are 0.19 and 13.40, and the paper is being corrected; see `errata` in `tests/expected_paper_values.json`.
 
 The original figures use Liberation Serif. If that font is unavailable, Matplotlib uses DejaVu Serif, which changes text widths and legend spacing.
 
@@ -21,7 +24,7 @@ The original figures use Liberation Serif. If that font is unavailable, Matplotl
 
 Run `npm run reproduce` after the quick-start install. Full measurements use Bash, `patch` and, on Linux, `taskset` from util-linux. The driver starts each operation in a fresh process, pinned to core 2 by default. On a system without `taskset`, it warns and runs unpinned. The command writes measurements to `results-local/`, tables to `tables-local/` and figures to `figures-local/`. The driver requires a new or empty measurement directory.
 
-For a smoke test, run `npm run reproduce -- --quick --out /tmp/pqc-smoke`, choosing a fresh output directory on each run. It skips the operation suite, collects 200 observations in each signing experiment and runs each memory test once. To choose a CPU for a full run, use `CORE=0 npm run reproduce` or pass `--core N` directly to the driver. Absolute timings depend on the machine. Compare the runtime, CPU and affinity in your `environment.json` with P1 when interpreting a difference.
+For a smoke test, call the driver directly with `node reproduce_benchmarks.mjs --quick --out /tmp/pqc-smoke`, choosing a fresh output directory on each run. Don't use `npm run reproduce -- --quick`: `npm run reproduce` chains three commands, so npm would pass the flags to the last one. The smoke test skips the operation suite, collects 200 observations in each signing experiment and runs each memory test once. To choose a CPU for a full run, use `CORE=0 npm run reproduce` or `node reproduce_benchmarks.mjs --core 0`. Absolute timings depend on the machine. Compare the runtime, CPU and affinity in your `environment.json` with P1 when interpreting a difference.
 
 ## Measurement platform (P1)
 
