@@ -27,7 +27,7 @@ ax.set_xlabel('Attempts needed for one signature'); ax.set_ylabel('Share of sign
 ax.set_xticks([1, 5, 10, 15, 20, 25, 30])
 ax.legend(frameon=False, fontsize=6.5, loc='upper right', bbox_to_anchor=(1.0, 0.82))
 ax.text(0.98, 0.40, f'measured mean = {c.mean():.2f} attempts\nlargest count = {c.max()} (beyond axis)' if c.max() > kmax else f'measured mean = {c.mean():.2f}', transform=ax.transAxes, ha='right', fontsize=6.5)
-fig.tight_layout(pad=0.3); fig.savefig(os.path.join(OUT, 'fig1.pdf')); plt.close(fig)
+fig.tight_layout(pad=0.3); fig.savefig(os.path.join(OUT, 'fig1.pdf'), metadata={'CreationDate': None, 'ModDate': None}); plt.close(fig)
 # ---- Fig. 2: artifact sizes from Table I
 labels = ['P-256', 'RSA\n2048', 'KEM\n512', 'KEM\n768', 'KEM\n1024', 'DSA\n44', 'DSA\n65', 'DSA\n87']
 pk = [64, 256, 800, 1184, 1568, 1312, 1952, 2592]
@@ -41,5 +41,5 @@ ax.text(-0.45, 3080, 'QR Version 40, level L, binary mode: 2,953 B', fontsize=6.
 for i in (5, 6, 7): ax.text(x[i] + w / 2, ct[i] + 60, f'{ct[i]:,}', ha='center', fontsize=6)
 ax.set_xticks(x); ax.set_xticklabels(labels, fontsize=6.5); ax.set_ylabel('Size (bytes)'); ax.set_ylim(0, 5000)
 ax.legend(frameon=False, fontsize=6.5, loc='upper left')
-fig.tight_layout(pad=0.3); fig.savefig(os.path.join(OUT, 'fig2.pdf')); plt.close(fig)
+fig.tight_layout(pad=0.3); fig.savefig(os.path.join(OUT, 'fig2.pdf'), metadata={'CreationDate': None, 'ModDate': None}); plt.close(fig)
 print('wrote', OUT)
