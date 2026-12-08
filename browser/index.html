@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pqc-js-benchmarks: platform P2 browser run</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; color: #1b1b1b; }
+  h1 { font-size: 1.3rem; }
+  #warning { display: none; background: #fde8e8; color: #9b1c1c; border: 1px solid #f5b5b5; padding: .75rem 1rem; border-radius: 6px; }
+  #status { margin: 1rem 0; font-weight: 600; }
+  button { font: inherit; padding: .4rem 1rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .3rem .6rem; border-bottom: 1px solid #e2e2e2; }
+  td.num, th.num { text-align: right; }
+</style>
+</head>
+<body>
+<h1>Platform P2: ML-KEM-768 and ML-DSA-65 in this browser</h1>
+<p>Each task runs in its own new Worker. Keep this tab in the foreground until the status says <strong>done</strong>.</p>
+<div id="warning"></div>
+<button id="run" type="button">Run</button>
+<div id="status">Not started.</div>
+<table>
+  <thead><tr><th>Task</th><th class="num">Median (µs)</th><th class="num">IQR (µs)</th><th class="num">P95 (µs)</th><th>Note</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script type="module" src="./page.mjs"></script>
+</body>
+</html>
