@@ -1,0 +1,11 @@
+# Power state recorded just before each browser run (macOS pmset)
+## chrome
+2026-12-08T18:20:18Z
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=37879907)	100%; discharging; 11:12 remaining present: true
+ lowpowermode         0
+## firefox
+2026-12-08T18:21:09Z
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=37879907)	100%; discharging; 11:02 remaining present: true
+ lowpowermode         0
