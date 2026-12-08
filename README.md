@@ -10,16 +10,18 @@ From the repository root, use Node.js 22 with npm and a Python 3.12 environment 
 npm ci && pip install -r requirements.txt
 npm run tables      # tables/table3.md and tables/table4.md, plus their .tex files
 npm run figures     # figures-out/fig1.pdf and figures-out/fig2.pdf
-npm run check       # compares Tables III–IV and Section VII with the archived summary
+npm run check       # currently exits 1 for the two Table III differences below
 ```
 
-The check currently reports 61 of 63 values matching. In Table III the ML-KEM NTT IQR rounds to 0.19 µs in the archive and appears as 0.20 µs in the paper. The rebuilt-control median rounds to 13.40 µs and appears as 13.41 µs. Either discrepancy makes the command exit with status 1. To check the summary copy separately, run `python3 tools/check_copy.py`.
+The check confirms the summary copy matches byte for byte, then compares Tables III–IV and Section VII with the archive. It currently reports 61 of 63 values matching. In Table III the ML-KEM NTT IQR rounds to 0.19 µs in the archive and appears as 0.20 µs in the paper. The rebuilt-control median rounds to 13.40 µs and appears as 13.41 µs. Either discrepancy makes the command exit with status 1. To check the summary copy separately, run `python3 tools/check_copy.py`.
+
+The original figures use Liberation Serif. If that font is unavailable, Matplotlib uses DejaVu Serif, which changes text widths and legend spacing.
 
 ## Re-measure on your own machine
 
 Run `npm run reproduce` after the quick-start install. Full measurements use Bash, `patch` and, on Linux, `taskset` from util-linux. The driver starts each operation in a fresh process, pinned to core 2 by default. On a system without `taskset`, it warns and runs unpinned. The command writes measurements to `results-local/`, tables to `tables-local/` and figures to `figures-local/`. The driver requires a new or empty measurement directory.
 
-For a smoke test, run `node reproduce_benchmarks.mjs --quick --out /tmp/pqc-smoke`. It skips the operation suite, collects 200 observations in each signing experiment and runs each memory test once. To choose a CPU for a full run, use `CORE=0 npm run reproduce` or pass `--core N` directly to the driver. Absolute timings depend on the machine. Use the P1 record below when comparing ratios across machines.
+For a smoke test, run `npm run reproduce -- --quick --out /tmp/pqc-smoke`, choosing a fresh output directory on each run. It skips the operation suite, collects 200 observations in each signing experiment and runs each memory test once. To choose a CPU for a full run, use `CORE=0 npm run reproduce` or pass `--core N` directly to the driver. Absolute timings depend on the machine. Compare the runtime, CPU and affinity in your `environment.json` with P1 when interpreting a difference.
 
 ## Measurement platform (P1)
 
