@@ -1,6 +1,6 @@
 // Run from any directory. Child processes use the same Node binary as this driver.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, realpathSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, realpathSync, statSync, writeFileSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -32,11 +32,14 @@ function main() {
   const { core, quick } = values;
   if (!/^\d+$/.test(core)) throw new Error('--core requires a non-negative integer');
   const out = canonical(path.resolve(values.out));
-  for (const name of ['results', 'figures']) {
-    const protectedPath = realpathSync(path.join(root, name));
-    if (out === protectedPath || out.startsWith(protectedPath + path.sep)) {
-      throw new Error(`Refusing to write inside the committed ${name}/ directory: ${out}`);
+  const archives = ['results', 'figures'].map(name => statSync(path.join(root, name), { bigint: true }));
+  // A path can refer to the same directory through a symlink or case-insensitive alias.
+  for (let dir = out; ; dir = path.dirname(dir)) {
+    const entry = statSync(dir, { bigint: true, throwIfNoEntry: false });
+    if (entry && archives.some(a => a.dev === entry.dev && a.ino === entry.ino)) {
+      throw new Error(`Refusing to write inside committed results/ or figures/: ${out}`);
     }
+    if (dir === path.dirname(dir)) break;
   }
   mkdirSync(out, { recursive: true });
   if (readdirSync(out).length) throw new Error(`Choose a new or empty --out directory: ${out}`);
