@@ -10,6 +10,7 @@ Run these from the repository root. You need npm and Python 3.10 or newer.
 npm ci
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 npm run tables      # Tables III and IV -> tables/table3.md, tables/table4.md (+ .tex)
+                    # and the final paper's Tables II-IV (session 2, P2) -> tables-final/*.tex
 npm run figures     # Fig. 1 and Fig. 2 -> figures-out/fig1.pdf, figures-out/fig2.pdf
 npm run check       # every number printed in the paper vs results/ (OK/MISMATCH)
 ```
@@ -90,6 +91,7 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 | `browser/server.mjs` | Serves the page with COOP/COEP/CORP headers and stores results in `results/p2/`. |
 | `browser/run-node.mjs`, `browser/summarize_p2.py` | Run the P2 tasks in Node.js and summarize all P2 runtimes. |
 | `harness/make_tables.py`, `harness/make_figures.py` | Generate Tables III–IV and Figures 1–2. |
+| `harness/make_final_tables.py`, `tests/check_final_tables.py` | Rebuild the final paper's Tables II–IV (session-2 columns, P2 browser table) and check them against the printed values. |
 | `results/`, `figures/`, `tables/` | Hold the archived samples and summary, the paper's original PDFs and tables generated from the archive. |
 | `benchmark_results.json`, `tools/check_copy.py` | Provide and check a byte-for-byte copy of `results/summary.json`. |
 | `reproduce_benchmarks.mjs`, `harness/record_env.mjs` | Run new measurements and record the local environment. |
