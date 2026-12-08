@@ -1,0 +1,43 @@
+--- a/ml-dsa.js
++++ b/ml-dsa.js
+@@ -503,6 +503,7 @@
+             const x256 = XOF256(rhoprime, ZCoder.bytesLen);
+             //  Rejection sampling loop
+             main_loop: for (let kappa = 0;;) {
++                globalThis.__C.attempts++;
+                 const y = [];
+                 // y ← ExpandMask(ρ , κ)
+                 for (let i = 0; i < L; i++, kappa++)
+@@ -536,7 +537,7 @@
+                         // accepted path wipes the same set, and only the persistent key material (s1, s2,
+                         // t0, A, rhoprime) is kept for the next iteration and cleaned at the very end.
+                         cleanBytes(cTilde, cs1, cHat, w1, w, z, y);
+-                        continue main_loop; // ||z||∞ ≥ γ1 − β
++                        globalThis.__C.rejZ++; continue main_loop; // ||z||∞ ≥ γ1 − β
+                     }
+                 }
+                 // cs1 is now z (▷ Signer’s response)
+@@ -547,12 +548,12 @@
+                     const r0 = polySub(w[i], cs2).map(LowBits); // r0 ← LowBits(w − ⟨⟨cs2⟩⟩)
+                     if (polyChknorm(r0, GAMMA2 - BETA)) {
+                         cleanBytes(cTilde, cs1, cHat, w1, w, z, y, h, cs2, r0);
+-                        continue main_loop; // ||r0||∞ ≥ γ2 − β
++                        globalThis.__C.rejR0++; continue main_loop; // ||r0||∞ ≥ γ2 − β
+                     }
+                     const ct0 = crystals.NTT.decode(MultiplyNTTs(t0[i], cHat)); // ⟨⟨ct0⟩⟩ ← NTT−1(cˆ◦ tˆ0)
+                     if (polyChknorm(ct0, GAMMA2)) {
+                         cleanBytes(cTilde, cs1, cHat, w1, w, z, y, h, cs2, r0, ct0);
+-                        continue main_loop;
++                        globalThis.__C.rejCt0++; continue main_loop;
+                     }
+                     polyAdd(r0, ct0);
+                     // ▷ Signer’s hint
+@@ -562,7 +563,7 @@
+                 }
+                 if (cnt > OMEGA) {
+                     cleanBytes(cTilde, cs1, cHat, w1, w, z, y, h);
+-                    continue; // the number of 1’s in h is greater than ω
++                    globalThis.__C.rejHint++; continue; // the number of 1’s in h is greater than ω
+                 }
+                 x256.clean();
+                 const res = sigCoder.encode([cTilde, cs1, h]); // σ ← sigEncode(c˜, z mod±q, h)
