@@ -26,6 +26,21 @@ Run `npm run reproduce` after the quick-start install. Full measurements use Bas
 
 For a smoke test, call the driver directly with `node reproduce_benchmarks.mjs --quick --out /tmp/pqc-smoke`, choosing a fresh output directory on each run. Don't use `npm run reproduce -- --quick`: `npm run reproduce` chains three commands, so npm would pass the flags to the last one. The smoke test skips the operation suite, collects 200 observations in each signing experiment and runs each memory test once. To choose a CPU for a full run, use `CORE=0 npm run reproduce` or `node reproduce_benchmarks.mjs --core 0`. Absolute timings depend on the machine. Compare the runtime, CPU and affinity in your `environment.json` with P1 when interpreting a difference.
 
+## Session 2: shared process and conditional add/sub
+
+Session 2 adds two Node.js experiments to the isolated configuration above.
+
+- **Shared process.** `harness/run_shared.sh` runs the same tasks as `run_all.sh`, one fresh process per task on the same core. Each process first loads `harness/shared_preload.mjs`, which runs ML-KEM-768 and ML-DSA-65 key generation, encapsulation, decapsulation, signing and verification for `SHARED_ROUNDS` rounds (default 100) before the task under test is timed. This is closer to a page that uses both schemes.
+- **Conditional add/sub.** The task `kernel:ML-DSA forward NTT (conditional add/sub)` times `harness/ntt_cond.mjs`. It is the rebuilt control NTT with ML-KEM-style additions and subtractions (one conditional correction instead of `mod()`). Because ML-DSA inputs can be negative, it first reduces the 256 inputs into [0, q), and that pass is timed. `harness/check_ntt_cond.mjs` compares it with the library's NTT on 11,514 vectors, including one-hot negative vectors that would expose a missing input reduction.
+
+On Linux with Node.js 22, run the session from the repository root:
+
+```sh
+cd harness && CORE=2 ./run_session.sh ../results/session2
+```
+
+It records the environment, runs both equivalence checks, runs all tasks isolated (`isolated/`) and shared (`shared/`), and writes `summary.json` with each median and the shared/isolated ratio. `npm run session2` writes to `results-local/session2/` instead. The measured files will be added under `results/session2/`.
+
 ## Measurement platform (P1)
 
 Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, pinned to core 2.
@@ -40,7 +55,7 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 
 | File | Purpose |
 |---|---|
-| `harness/bench_ops.mjs` | Times ML-KEM-768 and ML-DSA-65 operations, JavaScript and native baselines, library NTT kernels and the 16-bit ablation. |
+| `harness/bench_ops.mjs` | Times ML-KEM-768 and ML-DSA-65 operations, JavaScript and native baselines, library NTT kernels, the 16-bit ablation and the conditional add/sub variant. |
 | `harness/run_all.sh` | Runs each operation in a fresh process pinned to `$CORE` on Linux. |
 | `harness/ntt16.mjs`, `harness/check_ntt16.mjs` | Implement the 16-bit-limb ML-DSA NTT and check it against the library. |
 | `harness/attempts.mjs` | Counts attempts across 10,000 signatures and verifies each signature. |
@@ -48,6 +63,9 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 | `harness/memory.mjs` | Measures retained `arrayBuffers` and `heapUsed` per session. |
 | `harness/negative.mjs` | Runs the Section VI-C negative tests. |
 | `harness/analyze.py` | Summarizes the raw measurements and calculates the rejection-sampling statistics. |
+| `harness/shared_preload.mjs`, `harness/run_shared.sh` | Run every task in the shared-process configuration. |
+| `harness/ntt_cond.mjs`, `harness/check_ntt_cond.mjs` | Implement the conditional add/sub ML-DSA NTT and check it against the library. |
+| `harness/run_session.sh`, `harness/summarize_ops.py` | Run session 2 (isolated and shared) and summarize both configurations. |
 | `harness/make_tables.py`, `harness/make_figures.py` | Generate Tables III–IV and Figures 1–2. |
 | `results/`, `figures/`, `tables/` | Hold the archived samples and summary, the paper's original PDFs and tables generated from the archive. |
 | `benchmark_results.json`, `tools/check_copy.py` | Provide and check a byte-for-byte copy of `results/summary.json`. |

@@ -24,6 +24,9 @@ jobs:
       - name: Check NTT equivalence
         working-directory: harness
         run: node check_ntt16.mjs
+      - name: Check conditional add/sub NTT equivalence
+        working-directory: harness
+        run: node check_ntt_cond.mjs
       - run: node harness/negative.mjs
       - run: npm run check
       - run: npm run tables
