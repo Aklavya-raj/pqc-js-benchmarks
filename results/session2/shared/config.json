@@ -1,0 +1,1 @@
+{"configuration": "shared", "preload": "harness/shared_preload.mjs", "rounds": 100}

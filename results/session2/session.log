@@ -1,0 +1,90 @@
++ node record_env.mjs > /tmp/wt6/results/session2/environment.json
++ node check_ntt16.mjs
++ node check_ntt_cond.mjs
+{"vectorMismatches":0,"vectorsChecked":11514,"unreducedVariantMismatches":2}
++ ./run_all.sh /tmp/wt6/results/session2/isolated
+pq:ML-KEM-768 keygen 327.170 us
+pq:ML-KEM-768 encapsulate 381.523 us
+pq:ML-KEM-768 decapsulate 451.850 us
+pq:ML-DSA-65 keygen 1316.782 us
+pq:ML-DSA-65 sign 6050.875 us
+pq:ML-DSA-65 verify 1470.414 us
+js-classical:X25519 shared secret 745.727 us
+js-classical:Ed25519 sign 366.540 us
+js-classical:Ed25519 verify 976.215 us
+js-classical:ECDSA P-256 sign 352.665 us
+js-classical:ECDSA P-256 verify 1531.328 us
+native:SHA-256, 100 KB 67.626 us
+native:HMAC-SHA3-256, 73 B 2.028 us
+native:X25519 shared secret 28.366 us
+native:ECDH P-256 shared secret 53.044 us
+native:ECDSA P-256 sign 21.558 us
+native:ECDSA P-256 verify 77.259 us
+native:Ed25519 sign 36.930 us
+native:Ed25519 verify 108.255 us
+native:RSA-2048 sign 289.652 us
+native:RSA-2048 verify 18.149 us
+kernel:ML-KEM forward NTT (library) 4.814 us
+kernel:ML-DSA forward NTT (library) 13.741 us
+kernel:ML-DSA forward NTT (rebuilt, library mul) 13.564 us
+kernel:ML-DSA forward NTT (16-bit limbs) 16.641 us
+kernel:copy only (Int32Array.slice) 0.343 us
+kernel:ML-DSA forward NTT (conditional add/sub) 13.814 us
++ ./run_shared.sh /tmp/wt6/results/session2/shared
+pq:ML-KEM-768 keygen 530.472 us
+pq:ML-KEM-768 encapsulate 463.776 us
+pq:ML-KEM-768 decapsulate 599.864 us
+pq:ML-DSA-65 keygen 1420.217 us
+pq:ML-DSA-65 sign 7544.041 us
+pq:ML-DSA-65 verify 1643.501 us
+js-classical:X25519 shared secret 719.947 us
+js-classical:Ed25519 sign 415.312 us
+js-classical:Ed25519 verify 854.688 us
+js-classical:ECDSA P-256 sign 345.722 us
+js-classical:ECDSA P-256 verify 1645.522 us
+native:SHA-256, 100 KB 63.673 us
+native:HMAC-SHA3-256, 73 B 2.058 us
+native:X25519 shared secret 28.615 us
+native:ECDH P-256 shared secret 53.986 us
+native:ECDSA P-256 sign 22.247 us
+native:ECDSA P-256 verify 63.596 us
+native:Ed25519 sign 32.906 us
+native:Ed25519 verify 100.998 us
+native:RSA-2048 sign 282.908 us
+native:RSA-2048 verify 18.237 us
+kernel:ML-KEM forward NTT (library) 27.018 us
+kernel:ML-DSA forward NTT (library) 53.646 us
+kernel:ML-DSA forward NTT (rebuilt, library mul) 32.121 us
+kernel:ML-DSA forward NTT (16-bit limbs) 36.056 us
+kernel:copy only (Int32Array.slice) 0.255 us
+kernel:ML-DSA forward NTT (conditional add/sub) 30.473 us
++ python3 summarize_ops.py /tmp/wt6/results/session2
+group        name                                             isolated     shared  ratio   (median, us)
+pq           ML-KEM-768 keygen                                 327.170    530.472  1.621
+pq           ML-KEM-768 encapsulate                            381.523    463.776  1.216
+pq           ML-KEM-768 decapsulate                            451.850    599.864  1.328
+pq           ML-DSA-65 keygen                                 1316.782   1420.217  1.079
+pq           ML-DSA-65 sign                                   6050.875   7544.041  1.247
+pq           ML-DSA-65 verify                                 1470.414   1643.501  1.118
+js-classical X25519 shared secret                              745.727    719.947  0.965
+js-classical Ed25519 sign                                      366.540    415.312  1.133
+js-classical Ed25519 verify                                    976.215    854.688  0.876
+js-classical ECDSA P-256 sign                                  352.665    345.722  0.980
+js-classical ECDSA P-256 verify                               1531.328   1645.522  1.075
+native       SHA-256, 100 KB                                    67.626     63.673  0.942
+native       HMAC-SHA3-256, 73 B                                 2.028      2.058  1.015
+native       X25519 shared secret                               28.366     28.615  1.009
+native       ECDH P-256 shared secret                           53.044     53.986  1.018
+native       ECDSA P-256 sign                                   21.558     22.247  1.032
+native       ECDSA P-256 verify                                 77.259     63.596  0.823
+native       Ed25519 sign                                       36.930     32.906  0.891
+native       Ed25519 verify                                    108.255    100.998  0.933
+native       RSA-2048 sign                                     289.652    282.908  0.977
+native       RSA-2048 verify                                    18.149     18.237  1.005
+kernel       ML-KEM forward NTT (library)                        4.814     27.018  5.613
+kernel       ML-DSA forward NTT (library)                       13.741     53.646  3.904
+kernel       ML-DSA forward NTT (rebuilt, library mul)          13.564     32.121  2.368
+kernel       ML-DSA forward NTT (16-bit limbs)                  16.641     36.056  2.167
+kernel       copy only (Int32Array.slice)                        0.343      0.255  0.744
+kernel       ML-DSA forward NTT (conditional add/sub)           13.814     30.473  2.206
+wrote /tmp/wt6/results/session2/summary.json

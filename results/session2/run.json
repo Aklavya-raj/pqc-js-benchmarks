@@ -1,0 +1,11 @@
+{
+  "what": "Session 2 on platform P1: same-day isolated re-run and shared-process run of all 27 bench_ops.mjs tasks, plus both NTT equivalence checks",
+  "measured_by": "Claude Code in a cloud VM, run for the authors",
+  "commit": "18ff25c6378f0c1d96d2052608e8661992723288",
+  "branch": "artifact/session2",
+  "command": "cd harness && CORE=2 ./run_session.sh ../results/session2",
+  "started_utc": "2026-12-08T16:57:59Z",
+  "finished_utc": "2026-12-08T17:03:51Z",
+  "platform": "P1 machine type: Intel Xeon @ 2.30 GHz (CPUID family 6, model 173), 4 vCPUs, Ubuntu 24.04.5 LTS, Linux 6.18.44, Node.js 22.23.5, V8 12.4.254.21-node.57, OpenSSL 3.5.9; every task pinned to core 2",
+  "note": "Kernel build tag 6.18.44-fc-v1362. The archived results/ (2026-12-05) were measured on build 6.18.44-fc-v1252, on another VM of the same type. Compare the shared columns with the same-day isolated run in this folder; session.log is the console output of the run."
+}
