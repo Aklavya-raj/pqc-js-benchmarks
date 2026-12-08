@@ -23,18 +23,23 @@ def load_summary(directory):
     return json.loads((directory / 'summary.json').read_bytes(), parse_float=Decimal)
 
 
-def rounded(value, places):
-    return format(Decimal(value).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP), 'f')
+def rounded(value, places, *, shift=0):
+    number = Decimal(value)
+    if shift:
+        # Unit conversions change only the exponent, preserving every input digit.
+        sign, digits, exponent = number.as_tuple()
+        number = Decimal((sign, digits, exponent + shift))
+    return format(number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP), 'f')
 
 
 def table_rows(summary, number):
     if number == 3:
         specs = [('kernel', name, label) for name, label in KERNELS]
-        divisor, places = 1, 2
+        shift, places = 0, 2
     else:
         specs = [('pq', name, name) for name in PQ]
         specs.extend(('js-classical', name, name) for name in CLASSICAL)
-        divisor, places = 1000, 3
+        shift, places = -3, 3  # microseconds to milliseconds
 
     rows = []
     for group, name, label in specs:
@@ -42,7 +47,7 @@ def table_rows(summary, number):
         if len(matches) != 1:
             raise ValueError(f'Expected one operation {group}/{name}, found {len(matches)}')
         op = matches[0]
-        values = [rounded(Decimal(op[key]) / divisor, places) for key in METRICS]
+        values = [rounded(op[key], places, shift=shift) for key in METRICS]
         rows.append((name, label, values))
     return rows
 

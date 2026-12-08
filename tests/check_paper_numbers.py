@@ -1,4 +1,4 @@
-"""Compare the archive with the printed paper values, preserving displayed precision."""
+"""Compare the archive with the paper values and its two documented corrections."""
 import argparse
 from decimal import Decimal
 import json
@@ -23,10 +23,14 @@ def comparisons(summary, expected):
         value = summary
         for part in field.split('.'):
             value = value[part]
-        if field == 'share_ge10':
-            value *= 100  # The paper prints a percentage.
-        places = -Decimal(wanted).as_tuple().exponent
-        yield f'Section VII / {field}', wanted, rounded(value, places)
+        if field == 'mean_ci95':
+            entries = zip(('mean_ci95 lower', 'mean_ci95 upper'), wanted, value, strict=True)
+        else:
+            entries = [(field, wanted, value)]
+        for label, printed, observed in entries:
+            places = -Decimal(printed).as_tuple().exponent
+            shift = 2 if field == 'share_ge10' else 0  # fraction to percent
+            yield f'Section VII / {label}', printed, rounded(observed, places, shift=shift)
 
 
 def main():

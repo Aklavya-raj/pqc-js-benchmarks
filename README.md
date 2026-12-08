@@ -7,6 +7,9 @@ Everything times the published `@noble/post-quantum` 0.7.1 package (pinned in `p
 Node.js 22, Python 3 with `numpy`, `scipy` and `matplotlib`, Linux `taskset` (util-linux) and `patch`.
 
 ## Reproduce
+
+`npm run reproduce` runs the full suite and generates local tables and figures. Pass smoke-test or output options directly to the driver, for example `node reproduce_benchmarks.mjs --quick --out /tmp/pqc-smoke`. To rebuild from the archived samples, use `npm run tables` and `npm run figures`.
+
 ```bash
 npm ci                      # installs @noble/post-quantum 0.7.1 and @noble/{curves,hashes,ciphers} 2.4.0
 ./make_instrumented.sh      # builds instr/: a copy of the signer with 5 counter lines (instrument-signer.patch)

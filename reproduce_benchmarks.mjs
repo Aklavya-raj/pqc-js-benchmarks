@@ -28,7 +28,6 @@ function main() {
     out: { type: 'string', default: path.join(root, 'results-local') },
     core: { type: 'string', default: process.env.CORE ?? '2' },
     quick: { type: 'boolean', default: false },
-    render: { type: 'boolean', default: false },
   } });
   const { core, quick } = values;
   if (!/^\d+$/.test(core)) throw new Error('--core requires a non-negative integer');
@@ -85,10 +84,6 @@ function main() {
     }
   }
   run('python3', ['analyze.py', out]);
-  if (values.render && !quick) {
-    run('python3', ['make_tables.py', out, path.join(root, 'tables-local')]);
-    run('python3', ['make_figures.py', out, path.join(root, 'figures-local')]);
-  }
 }
 
 try {
