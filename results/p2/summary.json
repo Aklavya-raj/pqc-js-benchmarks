@@ -1,0 +1,437 @@
+{
+ "unit": "us",
+ "runtimes": [
+  "node",
+  "chrome",
+  "firefox"
+ ],
+ "env": {
+  "node": {
+   "node": "22.23.5",
+   "v8": "12.4.254.21-node.57",
+   "openssl": "3.5.9",
+   "platform": "darwin",
+   "release": "27.3.0",
+   "cpuModel": "Apple M1",
+   "cpus": 8,
+   "affinity": null,
+   "pkg": "0.7.1",
+   "curves": "2.4.0",
+   "date": "2026-12-08T18:18:21.199Z",
+   "os": null,
+   "cpuFamily": null,
+   "cpuModelNumber": null,
+   "totalmem": 8589934592,
+   "versions": {
+    "node": "22.23.5",
+    "acorn": "8.16.0",
+    "ada": "2.9.2",
+    "amaro": "1.1.8",
+    "ares": "1.34.9",
+    "brotli": "1.1.0",
+    "cjs_module_lexer": "2.2.0",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "llhttp": "9.4.4",
+    "modules": "127",
+    "napi": "10",
+    "nbytes": "0.1.3",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.69.0",
+    "openssl": "3.5.9",
+    "simdjson": "4.5.0",
+    "simdutf": "6.4.2",
+    "sqlite": "3.54.1",
+    "tz": "2026e",
+    "undici": "6.29.1",
+    "unicode": "17.0",
+    "uv": "1.51.0",
+    "uvwasi": "0.0.23",
+    "v8": "12.4.254.21-node.57",
+    "zlib": "1.3.1-e00f703",
+    "zstd": "1.5.7"
+   },
+   "quick": false,
+   "timerResolutionUs": 0.040999999995960934
+  },
+  "chrome": {
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+   "userAgentData": {
+    "brands": [
+     {
+      "brand": "Chromium",
+      "version": "158"
+     },
+     {
+      "brand": "Not.A/Brand",
+      "version": "24"
+     },
+     {
+      "brand": "Google Chrome",
+      "version": "158"
+     }
+    ],
+    "platform": "macOS",
+    "mobile": false
+   },
+   "hardwareConcurrency": 8,
+   "crossOriginIsolated": {
+    "page": true,
+    "worker": true
+   },
+   "timerResolutionUs": 4.999995231628418,
+   "quick": false,
+   "date": "2026-12-08T18:21:04.218Z"
+  },
+  "firefox": {
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0",
+   "userAgentData": null,
+   "hardwareConcurrency": 8,
+   "crossOriginIsolated": {
+    "page": true,
+    "worker": true
+   },
+   "timerResolutionUs": 19.999999999999574,
+   "quick": false,
+   "date": "2026-12-08T18:22:13.276Z"
+  }
+ },
+ "tasks": [
+  {
+   "id": "js:ML-KEM-768 keygen",
+   "runtimes": {
+    "node": {
+     "median": 279.02915000000803,
+     "iqr": 5.078149999997095,
+     "B": 10,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 282.5000002980232,
+     "iqr": 7.000000029802322,
+     "B": 10,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 426.0000000000218,
+     "iqr": 16.000000000008185,
+     "B": 10,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 1.0124390240160037,
+    "firefox": 1.5267222080560743
+   }
+  },
+  {
+   "id": "js:ML-KEM-768 encapsulate",
+   "runtimes": {
+    "node": {
+     "median": 318.1812500000092,
+     "iqr": 7.320899999993458,
+     "B": 10,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 326.9999995827675,
+     "iqr": 10.499999672174454,
+     "B": 10,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 442.0000000000073,
+     "iqr": 9.999999999990905,
+     "B": 10,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 1.0277161196103104,
+    "firefox": 1.3891453377595144
+   }
+  },
+  {
+   "id": "js:ML-KEM-768 decapsulate",
+   "runtimes": {
+    "node": {
+     "median": 372.0604500000036,
+     "iqr": 9.931249999995373,
+     "B": 10,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 357.5000002980232,
+     "iqr": 16.625000350177288,
+     "B": 10,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 535.9999999999673,
+     "iqr": 11.999999999989086,
+     "B": 10,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 0.9608653655555698,
+    "firefox": 1.4406261133102487
+   }
+  },
+  {
+   "id": "js:ML-DSA-65 keygen",
+   "runtimes": {
+    "node": {
+     "median": 1821.729199999993,
+     "iqr": 18.32699999997658,
+     "B": 5,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 951.0000005364418,
+     "iqr": 21.250000596046448,
+     "B": 5,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 1451.9999999999982,
+     "iqr": 55.99999999994907,
+     "B": 5,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 0.5220314855448579,
+    "firefox": 0.7970449175431803
+   }
+  },
+  {
+   "id": "js:ML-DSA-65 sign",
+   "runtimes": {
+    "node": {
+     "median": 11783.966599999985,
+     "iqr": 5553.793749999522,
+     "B": 5,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 3818.5000002384186,
+     "iqr": 1461.4999998360872,
+     "B": 5,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 5583.999999999833,
+     "iqr": 2336.000000000058,
+     "B": 5,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 0.32404199111005827,
+    "firefox": 0.4738642079993539
+   }
+  },
+  {
+   "id": "js:ML-DSA-65 verify",
+   "runtimes": {
+    "node": {
+     "median": 2196.8042000000423,
+     "iqr": 29.01454999998805,
+     "B": 5,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 993.0000007152557,
+     "iqr": 22.99999892711628,
+     "B": 5,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 1600,
+     "iqr": 149.00000000006912,
+     "B": 5,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 0.45202025775225513,
+    "firefox": 0.7283307269714657
+   }
+  },
+  {
+   "id": "kernel:ML-KEM forward NTT (library)",
+   "runtimes": {
+    "node": {
+     "median": 3.9543749999998568,
+     "iqr": 0.09890500000000912,
+     "B": 200,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 2.3250000178813934,
+     "iqr": 0.07500000298023224,
+     "B": 200,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 2.5,
+     "iqr": 0.10000000000001563,
+     "B": 200,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 0.5879563819520095,
+    "firefox": 0.6322111585269709
+   }
+  },
+  {
+   "id": "kernel:ML-DSA forward NTT (library)",
+   "runtimes": {
+    "node": {
+     "median": 37.90218749999951,
+     "iqr": 1.7133812500014756,
+     "B": 200,
+     "N": 1000
+    },
+    "chrome": {
+     "median": 5.599999986588955,
+     "iqr": 0.1249999925494194,
+     "B": 200,
+     "N": 1000
+    },
+    "firefox": {
+     "median": 10.7000000000005,
+     "iqr": 0.30000000000001137,
+     "B": 200,
+     "N": 1000
+    }
+   },
+   "ratio_to_node": {
+    "chrome": 0.14774872786930904,
+    "firefox": 0.2823056057120882
+   }
+  },
+  {
+   "id": "native:ML-KEM-768 keygen",
+   "runtimes": {
+    "node": {
+     "unsupported": "Failed to execute 'generateKey' on 'SubtleCrypto': 3rd argument, index 0 value 'encapsulateBits' is not a valid enum value of type KeyUsage."
+    },
+    "chrome": {
+     "median": 18.50000023841858,
+     "iqr": 0.9999997913837433,
+     "B": 10,
+     "N": 1000
+    },
+    "firefox": {
+     "unsupported": "Operation is not supported"
+    }
+   },
+   "ratio_native_to_js": {
+    "chrome": 0.0654867264385912
+   }
+  },
+  {
+   "id": "native:ML-KEM-768 encapsulate",
+   "runtimes": {
+    "node": {
+     "unsupported": "Failed to execute 'generateKey' on 'SubtleCrypto': 3rd argument, index 0 value 'encapsulateBits' is not a valid enum value of type KeyUsage."
+    },
+    "chrome": {
+     "median": 8.499999344348907,
+     "iqr": 0.5000002682209015,
+     "B": 10,
+     "N": 1000
+    },
+    "firefox": {
+     "unsupported": "Operation is not supported"
+    }
+   },
+   "ratio_native_to_js": {
+    "chrome": 0.025993881820166362
+   }
+  },
+  {
+   "id": "native:ML-KEM-768 decapsulate",
+   "runtimes": {
+    "node": {
+     "unsupported": "Failed to execute 'generateKey' on 'SubtleCrypto': 3rd argument, index 0 value 'encapsulateBits' is not a valid enum value of type KeyUsage."
+    },
+    "chrome": {
+     "median": 11.999999731779099,
+     "iqr": 0.5000002682209015,
+     "B": 10,
+     "N": 1000
+    },
+    "firefox": {
+     "unsupported": "Operation is not supported"
+    }
+   },
+   "ratio_native_to_js": {
+    "chrome": 0.033566432788183276
+   }
+  },
+  {
+   "id": "native:ML-DSA-65 keygen",
+   "runtimes": {
+    "node": {
+     "unsupported": "Unrecognized algorithm name"
+    },
+    "chrome": {
+     "median": 67.00000017881393,
+     "iqr": 1.9999995827674866,
+     "B": 5,
+     "N": 1000
+    },
+    "firefox": {
+     "unsupported": "Operation is not supported"
+    }
+   },
+   "ratio_native_to_js": {
+    "chrome": 0.07045215577394369
+   }
+  },
+  {
+   "id": "native:ML-DSA-65 sign",
+   "runtimes": {
+    "node": {
+     "unsupported": "Unrecognized algorithm name"
+    },
+    "chrome": {
+     "median": 182.99999982118607,
+     "iqr": 72.24999964237213,
+     "B": 5,
+     "N": 1000
+    },
+    "firefox": {
+     "unsupported": "Operation is not supported"
+    }
+   },
+   "ratio_native_to_js": {
+    "chrome": 0.04792457766394133
+   }
+  },
+  {
+   "id": "native:ML-DSA-65 verify",
+   "runtimes": {
+    "node": {
+     "unsupported": "Unrecognized algorithm name"
+    },
+    "chrome": {
+     "median": 52.99999862909317,
+     "iqr": 2.000001072883606,
+     "B": 5,
+     "N": 1000
+    },
+    "firefox": {
+     "unsupported": "Operation is not supported"
+    }
+   },
+   "ratio_native_to_js": {
+    "chrome": 0.05337361388813433
+   }
+  }
+ ]
+}
