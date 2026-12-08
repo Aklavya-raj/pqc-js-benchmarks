@@ -41,6 +41,25 @@ cd harness && CORE=2 ./run_session.sh ../results/session2
 
 It records the environment, runs both equivalence checks, runs all tasks isolated (`isolated/`) and shared (`shared/`), and writes `summary.json` with each median and the shared/isolated ratio. `npm run session2` writes to `results-local/session2/` instead. The measured files will be added under `results/session2/`.
 
+## Platform P2: Node and browsers on the author's laptop
+
+The `browser/` folder runs the ML-KEM-768 and ML-DSA-65 operations and both library NTT kernels in Chrome, in Firefox and in Node.js on the same machine. Where `crypto.subtle` supports ML-KEM-768 and ML-DSA-65 (Chrome 155 or newer), it also times the native Web Crypto versions. Each task is timed in its own new Worker or Node process, with the same batches, warm-up and statistics as `harness/common.mjs`. The page is served with COOP and COEP headers, so it is cross-origin isolated. Every task also records the measured `performance.now()` resolution.
+
+Before a run, close other apps, connect the power adapter, turn off Low Power Mode and keep the benchmark tab in the foreground. macOS cannot pin a process to one core, so these runs are unpinned. On macOS, from the repository root:
+
+```sh
+nvm install 22 && nvm use      # or any other way to run Node.js 22
+npm ci
+npm run p2:node                # Node.js reference -> results/p2/node.json
+npm run p2:serve               # leave running; serves http://localhost:8080
+#   in Chrome, open http://localhost:8080/?autorun=1 and wait for "done"   -> results/p2/chrome.json
+#   in Firefox, open the same URL and wait for "done"                       -> results/p2/firefox.json
+#   then stop the server with Ctrl+C
+npm run p2:summary             # prints the table and writes results/p2/summary.json
+```
+
+Then commit `results/p2/`. A second run of the same runtime is saved as `chrome-2.json` and so on; nothing is overwritten. For a smoke test, use `P2_QUICK=1 npm run p2:node` and `http://localhost:8080/?autorun=1&quick=1`. Both use N = 20 and write to `results-local/p2-quick/`. Native tasks that a runtime does not support are recorded as `unsupported`.
+
 ## Measurement platform (P1)
 
 Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, pinned to core 2.
@@ -66,6 +85,10 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 | `harness/shared_preload.mjs`, `harness/run_shared.sh` | Run every task in the shared-process configuration. |
 | `harness/ntt_cond.mjs`, `harness/check_ntt_cond.mjs` | Implement the conditional add/sub ML-DSA NTT and check it against the library. |
 | `harness/run_session.sh`, `harness/summarize_ops.py` | Run session 2 (isolated and shared) and summarize both configurations. |
+| `browser/bench-core.mjs` | Defines the P2 tasks, timing and statistics shared by the browser Workers and Node. |
+| `browser/index.html`, `browser/page.mjs`, `browser/worker.mjs` | Run each P2 task in a new Worker and save the results. |
+| `browser/server.mjs` | Serves the page with COOP/COEP/CORP headers and stores results in `results/p2/`. |
+| `browser/run-node.mjs`, `browser/summarize_p2.py` | Run the P2 tasks in Node.js and summarize all P2 runtimes. |
 | `harness/make_tables.py`, `harness/make_figures.py` | Generate Tables III–IV and Figures 1–2. |
 | `results/`, `figures/`, `tables/` | Hold the archived samples and summary, the paper's original PDFs and tables generated from the archive. |
 | `benchmark_results.json`, `tools/check_copy.py` | Provide and check a byte-for-byte copy of `results/summary.json`. |
