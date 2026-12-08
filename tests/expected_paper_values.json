@@ -1,0 +1,62 @@
+{
+  "table3": {
+    "ML-KEM forward NTT (library)": ["4.61", "0.19", "5.15"],
+    "ML-DSA forward NTT (library)": ["13.99", "4.59", "19.45"],
+    "ML-DSA forward NTT (rebuilt, library mul)": ["13.40", "0.62", "18.18"],
+    "ML-DSA forward NTT (16-bit limbs)": ["16.50", "0.53", "27.25"],
+    "copy only (Int32Array.slice)": ["0.21", "0.04", "0.65"]
+  },
+  "table4": {
+    "ML-KEM-768 keygen": ["0.338", "0.108", "0.615"],
+    "ML-KEM-768 encapsulate": ["0.371", "0.057", "0.576"],
+    "ML-KEM-768 decapsulate": ["0.478", "0.170", "0.810"],
+    "ML-DSA-65 keygen": ["1.268", "0.392", "2.168"],
+    "ML-DSA-65 sign": ["6.063", "2.633", "10.264"],
+    "ML-DSA-65 verify": ["1.349", "0.139", "1.837"],
+    "X25519 shared secret": ["0.706", "0.105", "1.023"],
+    "Ed25519 sign": ["0.356", "0.013", "0.385"],
+    "Ed25519 verify": ["0.836", "0.057", "1.240"],
+    "ECDSA P-256 sign": ["0.355", "0.103", "0.579"],
+    "ECDSA P-256 verify": ["1.546", "0.455", "2.367"]
+  },
+  "section7": {
+    "mean": "5.16",
+    "mean_ci95": ["5.07", "5.25"],
+    "median": "4",
+    "p95": "14",
+    "p99": "21",
+    "max": "44",
+    "share_ge10": "14.5",
+    "chisq_allchecks.chi2": "29.0",
+    "chisq_allchecks.df": "35",
+    "chisq_allchecks.pvalue": "0.75",
+    "signLatency_ms.median": "5.04",
+    "signLatency_ms.p95": "15.3",
+    "signLatency_ms.p99": "22.5",
+    "signLatency_ms.max": "42.3",
+    "mem_kem.ab_mean": "4800",
+    "mem_dsa.ab_mean": "9357"
+  },
+  "errata": [
+    {
+      "table": "III",
+      "operation": "ML-KEM forward NTT (library)",
+      "metric": "iqr",
+      "unit": "µs",
+      "archive": "0.19467749999999917",
+      "draft": "0.20",
+      "corrected": "0.19",
+      "reason": "The draft rounded to 0.195 at three decimal places, then rounded again to two."
+    },
+    {
+      "table": "III",
+      "operation": "ML-DSA forward NTT (rebuilt, library mul)",
+      "metric": "median",
+      "unit": "µs",
+      "archive": "13.4046475",
+      "draft": "13.41",
+      "corrected": "13.40",
+      "reason": "The draft rounded to 13.405 at three decimal places, then rounded again to two."
+    }
+  ]
+}
