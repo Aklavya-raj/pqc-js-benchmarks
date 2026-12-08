@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using these benchmark artifacts."
+title: "pqc-js-benchmarks: benchmark harness, raw results and figure scripts"
+type: software
+authors:
+  - family-names: Gupta
+    given-names: Nitin
+    affiliation: Amity School of Engineering and Technology, Amity University, Noida
+  - family-names: Raj
+    given-names: Aklavya
+    affiliation: Amity School of Engineering and Technology, Amity University, Noida
+version: "v1.0-paper"
+repository-code: "https://github.com/TODO-USERNAME/pqc-js-benchmarks"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Module-Lattice Post-Quantum Cryptography in JavaScript: Arithmetic Costs, Rejection Sampling, and Deployment Limits of ML-KEM-768 and ML-DSA-65"
+  authors:
+    - family-names: Gupta
+      given-names: Nitin
+      affiliation: Amity School of Engineering and Technology, Amity University, Noida
+    - family-names: Raj
+      given-names: Aklavya
+      affiliation: Amity School of Engineering and Technology, Amity University, Noida

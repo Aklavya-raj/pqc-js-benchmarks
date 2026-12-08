@@ -24,7 +24,7 @@ out['chisq_allchecks'] = chisq(1 / 5.14)
 L = json.load(open(os.path.join(R, 'sign_latency.json'))); out['signLatency_ms'] = L['stats']
 ops = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(R, 'ops', '*.json')))]
 out['ops'] = [{'group': o['group'], 'name': o['name'], 'impl': o['impl'], 'B': o['B'], 'N': o['N'], **{k: o['stats'][k] for k in ('median', 'iqr', 'p95', 'min', 'max')}} for o in ops]
-out['env'] = ops[0]['env']
+out['env'] = ops[0]['env'] if ops else A['env']  # quick mode skips the operation suite
 mem = [json.loads(l) for l in open(os.path.join(R, 'memory.jsonl'))]
 for k in ('kem', 'dsa'):
     m = [x for x in mem if x['kind'] == k]

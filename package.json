@@ -10,5 +10,8 @@
     "@noble/post-quantum": "0.7.1"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  }
 }

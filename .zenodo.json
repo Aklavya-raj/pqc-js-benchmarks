@@ -1,0 +1,10 @@
+{
+  "title": "pqc-js-benchmarks: benchmark harness, raw results and figure scripts",
+  "creators": [
+    {"name": "Gupta, Nitin", "affiliation": "Amity School of Engineering and Technology, Amity University, Noida"},
+    {"name": "Raj, Aklavya", "affiliation": "Amity School of Engineering and Technology, Amity University, Noida"}
+  ],
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "This artifact contains the Node.js benchmark harness and raw measurements for ML-KEM-768 and ML-DSA-65 in @noble/post-quantum 0.7.1. It includes the signer instrumentation, measurement environment and scripts for rebuilding the paper's tables and figures."
+}

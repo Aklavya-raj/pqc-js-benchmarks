@@ -35,3 +35,10 @@ pinned to core 2; Node.js 22.23.5, V8 12.4.254.21, OpenSSL 3.5.9 (see `env` in e
 | `harness/memory.mjs` | retained `arrayBuffers` / `heapUsed` per session |
 | `harness/negative.mjs` | negative tests of Section VI-C |
 | `harness/analyze.py`, `harness/make_figures.py` | summary statistics and both figures |
+
+## Files added
+
+- `reproduce_benchmarks.mjs` runs the harness into a separate output directory.
+- `benchmark_results.json` is a byte-for-byte copy of `results/summary.json`.
+- `environment/` records the paper's P1 platform.
+- `CITATION.cff` gives citation metadata. `LICENSE` contains the MIT licence.
