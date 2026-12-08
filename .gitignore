@@ -4,3 +4,5 @@ results-local/
 figures-out/
 figures-local/
 tables-local/
+__pycache__/
+.venv/
