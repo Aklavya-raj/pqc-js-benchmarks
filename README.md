@@ -11,14 +11,15 @@ Node.js 22, Python 3 with `numpy`, `scipy` and `matplotlib`, Linux `taskset` (ut
 npm ci                      # installs @noble/post-quantum 0.7.1 and @noble/{curves,hashes,ciphers} 2.4.0
 ./make_instrumented.sh      # builds instr/: a copy of the signer with 5 counter lines (instrument-signer.patch)
 cd harness
+mkdir -p ../results-local
 node check_ntt16.mjs        # 16-bit-limb NTT must match the library NTT (expects 0 mismatches)
-node negative.mjs > ../results/negative.json
-CORE=2 ./run_all.sh ../results                                    # Tables III and IV: one fresh process per task
-taskset -c 2 node attempts.mjs 10000 ../results/attempts.json     # attempt counts (instrumented copy)
-taskset -c 2 node sign_latency.mjs 10000 ../results/sign_latency.json   # per-call signing latency (unmodified)
-for k in kem dsa; do for i in $(seq 10); do taskset -c 2 node --expose-gc memory.mjs $k 100; done; done > ../results/memory.jsonl
-python3 analyze.py ../results          # writes results/summary.json (medians, IQR, P95, chi-square)
-python3 make_figures.py ../results ../figures   # fig1.pdf, fig2.pdf
+node negative.mjs > ../results-local/negative.json
+CORE=2 ./run_all.sh ../results-local                                    # Tables III and IV: one fresh process per task
+taskset -c 2 node attempts.mjs 10000 ../results-local/attempts.json     # attempt counts (instrumented copy)
+taskset -c 2 node sign_latency.mjs 10000 ../results-local/sign_latency.json   # per-call signing latency (unmodified)
+for k in kem dsa; do for i in $(seq 10); do taskset -c 2 node --expose-gc memory.mjs $k 100; done; done > ../results-local/memory.jsonl
+python3 analyze.py ../results-local          # writes results-local/summary.json (medians, IQR, P95, chi-square)
+python3 make_figures.py ../results-local ../figures-local   # fig1.pdf, fig2.pdf
 ```
 Timings depend on the machine. The paper's numbers come from the files in `results/`, measured on:
 cloud VM, Intel Xeon @ 2.30 GHz (family 6, model 173), 4 vCPUs, Ubuntu 24.04, Linux 6.18.44,

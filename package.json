@@ -7,8 +7,8 @@
     "bench": "cd harness && CORE=${CORE:-2} ./run_all.sh ../results-local",
     "tables": "python3 harness/make_tables.py results tables",
     "figures": "python3 harness/make_figures.py results figures-out",
-    "check": "python3 tests/check_paper_numbers.py results && python3 tools/check_copy.py",
-    "reproduce": "node reproduce_benchmarks.mjs --out results-local && python3 harness/make_tables.py results-local tables-local && python3 harness/make_figures.py results-local figures-local"
+    "check": "python3 tools/check_copy.py && python3 tests/check_paper_numbers.py results",
+    "reproduce": "node reproduce_benchmarks.mjs --render"
   },
   "dependencies": {
     "@noble/post-quantum": "0.7.1"
