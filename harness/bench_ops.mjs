@@ -48,6 +48,7 @@ T['kernel:ML-DSA forward NTT (library)'] = async () => { const c = await crys(fa
 T['kernel:ML-DSA forward NTT (rebuilt, library mul)'] = async () => { const { nttRef } = await import('./ntt16.mjs'); const x = new Int32Array(256).map(() => (Math.random() * 8380417) | 0); return [() => nttRef(x.slice()), 200, 'FFTCore + library field']; };
 T['kernel:ML-DSA forward NTT (16-bit limbs)'] = async () => { const { ntt16 } = await import('./ntt16.mjs'); const x = new Int32Array(256).map(() => (Math.random() * 8380417) | 0); return [() => ntt16(x.slice()), 200, 'FFTCore + 16-bit-limb mul']; };
 T['kernel:copy only (Int32Array.slice)'] = async () => { const x = new Int32Array(256); return [() => x.slice(), 200, 'baseline']; };
+T['kernel:ML-DSA forward NTT (conditional add/sub)'] = async () => { const { nttCond } = await import('./ntt_cond.mjs'); const x = new Int32Array(256).map(() => (Math.random() * 8380417) | 0); return [() => nttCond(x.slice()), 200, 'FFTCore + library mul + conditional add/sub']; };
 const [out, id] = [process.argv[2], process.argv[3]];
 if (id === 'list') { console.log(Object.keys(T).join('\n')); process.exit(0); }
 const [fn, B, impl, N] = await T[id]();

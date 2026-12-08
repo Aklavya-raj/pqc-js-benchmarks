@@ -1,0 +1,55 @@
+name: Check benchmark artifact
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install -r requirements.txt
+      - run: ./make_instrumented.sh
+      - name: Check NTT equivalence
+        working-directory: harness
+        run: node check_ntt16.mjs
+      - name: Check conditional add/sub NTT equivalence
+        working-directory: harness
+        run: node check_ntt_cond.mjs
+      - run: node harness/negative.mjs
+      - run: npm run check
+      - run: npm run tables
+        if: ${{ !cancelled() }}
+      - run: npm run figures
+        if: ${{ !cancelled() }}
+      - name: Smoke-test the measurement driver
+        if: ${{ !cancelled() }}
+        run: |
+          if ! taskset -c 2 true; then
+            export CORE="$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')"
+          fi
+          node reproduce_benchmarks.mjs --quick --out /tmp/smoke
+      - name: Check archived data and figures
+        if: ${{ !cancelled() }}
+        run: |
+          git status --porcelain results figures
+          test -z "$(git status --porcelain results figures)"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: paper-tables-and-figures
+          path: |
+            tables/
+            figures-out/
+          if-no-files-found: error

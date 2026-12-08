@@ -4,5 +4,5 @@ results-local/
 figures-out/
 figures-local/
 tables-local/
-.venv/
 __pycache__/
+.venv/

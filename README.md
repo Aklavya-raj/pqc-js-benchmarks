@@ -1,48 +1,92 @@
-# Benchmarks for "Module-Lattice Post-Quantum Cryptography in JavaScript"
+# Benchmarks for 'Module-Lattice Post-Quantum Cryptography in JavaScript'
 
-Harness, raw results and figure script behind Tables III–IV, Figs. 1–2 and the measured values in Section VII.
-Everything times the published `@noble/post-quantum` 0.7.1 package (pinned in `package-lock.json`).
+This artifact contains the Node.js harness for ML-KEM-768 and ML-DSA-65 in the published `@noble/post-quantum` 0.7.1 package. It includes the five-line signer patch (`instrument-signer.patch`), the dependency lockfile (`package-lock.json`), raw per-sample results, their summary (`benchmark_results.json`), the figure script (`harness/make_figures.py`) and the P1 measurement environment. The operation suite also includes JavaScript and native cryptography baselines.
 
-## Requirements
-Node.js 22, Python 3 with `numpy`, `scipy` and `matplotlib`, Linux `taskset` (util-linux) and `patch`.
+## Quick start: regenerate the paper's tables and figures (no re-measurement, about one minute)
 
-## Reproduce
+Run these from the repository root. You need npm and Python 3.10 or newer.
 
-`npm run reproduce` runs the full suite and generates local tables and figures. Pass smoke-test or output options directly to the driver, for example `node reproduce_benchmarks.mjs --quick --out /tmp/pqc-smoke`. To rebuild from the archived samples, use `npm run tables` and `npm run figures`.
-
-```bash
-npm ci                      # installs @noble/post-quantum 0.7.1 and @noble/{curves,hashes,ciphers} 2.4.0
-./make_instrumented.sh      # builds instr/: a copy of the signer with 5 counter lines (instrument-signer.patch)
-cd harness
-mkdir -p ../results-local
-node check_ntt16.mjs        # 16-bit-limb NTT must match the library NTT (expects 0 mismatches)
-node negative.mjs > ../results-local/negative.json
-CORE=2 ./run_all.sh ../results-local                                    # Tables III and IV: one fresh process per task
-taskset -c 2 node attempts.mjs 10000 ../results-local/attempts.json     # attempt counts (instrumented copy)
-taskset -c 2 node sign_latency.mjs 10000 ../results-local/sign_latency.json   # per-call signing latency (unmodified)
-for k in kem dsa; do for i in $(seq 10); do taskset -c 2 node --expose-gc memory.mjs $k 100; done; done > ../results-local/memory.jsonl
-python3 analyze.py ../results-local          # writes results-local/summary.json (medians, IQR, P95, chi-square)
-python3 make_figures.py ../results-local ../figures-local   # fig1.pdf, fig2.pdf
+```sh
+npm ci
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+npm run tables      # Tables III and IV -> tables/table3.md, tables/table4.md (+ .tex)
+npm run figures     # Fig. 1 and Fig. 2 -> figures-out/fig1.pdf, figures-out/fig2.pdf
+npm run check       # every number printed in the paper vs results/ (OK/MISMATCH)
 ```
-Timings depend on the machine. The paper's numbers come from the files in `results/`, measured on:
-cloud VM, Intel Xeon @ 2.30 GHz (family 6, model 173), 4 vCPUs, Ubuntu 24.04, Linux 6.18.44,
-pinned to core 2; Node.js 22.23.5, V8 12.4.254.21, OpenSSL 3.5.9 (see `env` in each result file).
 
-## Files
-| File | What it measures |
+The measurements used Node.js 22, and `nvm use` reads that version from `.nvmrc`. Newer Node versions also run the quick start, but `npm ci` prints a harmless `EBADENGINE` warning.
+
+`npm run check` compares each value in Tables III–IV and Section VII with `results/summary.json` and then checks that `benchmark_results.json` matches it byte for byte. It reports 65 of 65 values matching and exits with status 1 on any mismatch. Each value is rounded once, directly from full precision. The draft paper printed 0.20 µs for the ML-KEM NTT IQR and 13.41 µs for the rebuilt-control median in Table III. It had rounded the data (0.1947 and 13.4046) to three decimals before rounding to two. The correct values are 0.19 and 13.40, and the paper is being corrected; see `errata` in `tests/expected_paper_values.json`.
+
+The original figures use Liberation Serif. If that font is unavailable, Matplotlib uses DejaVu Serif, which changes text widths and legend spacing.
+
+## Re-measure on your own machine
+
+Run `npm run reproduce` after the quick-start install. Full measurements use Bash, `patch` and, on Linux, `taskset` from util-linux. The driver starts each operation in a fresh process, pinned to core 2 by default. On a system without `taskset`, it warns and runs unpinned. The command writes measurements to `results-local/`, tables to `tables-local/` and figures to `figures-local/`. The driver requires a new or empty measurement directory.
+
+For a smoke test, call the driver directly with `node reproduce_benchmarks.mjs --quick --out /tmp/pqc-smoke`, choosing a fresh output directory on each run. Don't use `npm run reproduce -- --quick`: `npm run reproduce` chains three commands, so npm would pass the flags to the last one. The smoke test skips the operation suite, collects 200 observations in each signing experiment and runs each memory test once. To choose a CPU for a full run, use `CORE=0 npm run reproduce` or `node reproduce_benchmarks.mjs --core 0`. Absolute timings depend on the machine. Compare the runtime, CPU and affinity in your `environment.json` with P1 when interpreting a difference.
+
+## Session 2: shared process and conditional add/sub
+
+Session 2 adds two Node.js experiments to the isolated configuration above.
+
+- **Shared process.** `harness/run_shared.sh` runs the same tasks as `run_all.sh`, one fresh process per task on the same core. Each process first loads `harness/shared_preload.mjs`, which runs ML-KEM-768 and ML-DSA-65 key generation, encapsulation, decapsulation, signing and verification for `SHARED_ROUNDS` rounds (default 100) before the task under test is timed. This is closer to a page that uses both schemes.
+- **Conditional add/sub.** The task `kernel:ML-DSA forward NTT (conditional add/sub)` times `harness/ntt_cond.mjs`. It is the rebuilt control NTT with ML-KEM-style additions and subtractions (one conditional correction instead of `mod()`). Because ML-DSA inputs can be negative, it first reduces the 256 inputs into [0, q), and that pass is timed. `harness/check_ntt_cond.mjs` compares it with the library's NTT on 11,514 vectors, including one-hot negative vectors that would expose a missing input reduction.
+
+On Linux with Node.js 22, run the session from the repository root:
+
+```sh
+cd harness && CORE=2 ./run_session.sh ../results/session2
+```
+
+It records the environment, runs both equivalence checks, runs all tasks isolated (`isolated/`) and shared (`shared/`), and writes `summary.json` with each median and the shared/isolated ratio. `npm run session2` writes to `results-local/session2/` instead. The measured files will be added under `results/session2/`.
+
+## Measurement platform (P1)
+
+Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, pinned to core 2.
+Kernel `6.18.44-fc-v1252` (linux).
+Node.js 22.23.5, V8 12.4.254.21-node.57, OpenSSL 3.5.9.
+`@noble/post-quantum` 0.7.1 and `@noble/curves` 2.4.0.
+Recorded from 2026-12-05T16:34:59.388Z through 2026-12-05T16:42:35.090Z.
+
+Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), operating system (Ubuntu 24.04) and CPUID (family 6, model 173).
+
+## What each file does
+
+| File | Purpose |
 |---|---|
-| `harness/bench_ops.mjs` | ML-KEM-768 / ML-DSA-65 operations, `@noble/curves` baselines, native `node:crypto`, library NTT kernels, 16-bit ablation |
-| `harness/run_all.sh` | runs every `bench_ops.mjs` task in its own process, pinned to `$CORE` |
-| `harness/ntt16.mjs`, `check_ntt16.mjs` | 16-bit-limb ML-DSA NTT and its equality check against the library |
-| `harness/attempts.mjs` | signing attempts for 10,000 signatures; every signature verified with the unmodified library |
-| `harness/sign_latency.mjs` | per-call latency of the unmodified `ml_dsa65.sign` |
-| `harness/memory.mjs` | retained `arrayBuffers` / `heapUsed` per session |
-| `harness/negative.mjs` | negative tests of Section VI-C |
-| `harness/analyze.py`, `harness/make_figures.py` | summary statistics and both figures |
+| `harness/bench_ops.mjs` | Times ML-KEM-768 and ML-DSA-65 operations, JavaScript and native baselines, library NTT kernels, the 16-bit ablation and the conditional add/sub variant. |
+| `harness/run_all.sh` | Runs each operation in a fresh process pinned to `$CORE` on Linux. |
+| `harness/ntt16.mjs`, `harness/check_ntt16.mjs` | Implement the 16-bit-limb ML-DSA NTT and check it against the library. |
+| `harness/attempts.mjs` | Counts attempts across 10,000 signatures and verifies each signature. |
+| `harness/sign_latency.mjs` | Measures per-call latency of the published `ml_dsa65.sign`. |
+| `harness/memory.mjs` | Measures retained `arrayBuffers` and `heapUsed` per session. |
+| `harness/negative.mjs` | Runs the Section VI-C negative tests. |
+| `harness/analyze.py` | Summarizes the raw measurements and calculates the rejection-sampling statistics. |
+| `harness/shared_preload.mjs`, `harness/run_shared.sh` | Run every task in the shared-process configuration. |
+| `harness/ntt_cond.mjs`, `harness/check_ntt_cond.mjs` | Implement the conditional add/sub ML-DSA NTT and check it against the library. |
+| `harness/run_session.sh`, `harness/summarize_ops.py` | Run session 2 (isolated and shared) and summarize both configurations. |
+| `harness/make_tables.py`, `harness/make_figures.py` | Generate Tables III–IV and Figures 1–2. |
+| `results/`, `figures/`, `tables/` | Hold the archived samples and summary, the paper's original PDFs and tables generated from the archive. |
+| `benchmark_results.json`, `tools/check_copy.py` | Provide and check a byte-for-byte copy of `results/summary.json`. |
+| `reproduce_benchmarks.mjs`, `harness/record_env.mjs` | Run new measurements and record the local environment. |
+| `environment/P1.json`, `environment/P1.md` | Describe the measurement environment used in the paper. |
+| `tools/extract_env.py`, `tools/render_env.py` | Check the archived environment records and render the platform description. |
+| `tests/expected_paper_values.json`, `tests/check_paper_numbers.py` | Store printed paper values at their published precision and check each against the summary. |
+| `instrument-signer.patch`, `make_instrumented.sh` | Build the instrumented signer used for attempt counts. |
+| `package-lock.json`, `.nvmrc`, `requirements.txt` | Specify the JavaScript dependencies, Node major version and Python packages. |
+| `CITATION.cff`, `.zenodo.json`, `LICENSE` | Supply citation, archive and licence metadata. |
 
-## Files added
+## The signer patch
 
-- `reproduce_benchmarks.mjs` runs the harness into a separate output directory.
-- `benchmark_results.json` is a byte-for-byte copy of `results/summary.json`.
-- `environment/` records the paper's P1 platform.
-- `CITATION.cff` gives citation metadata. `LICENSE` contains the MIT licence.
+`make_instrumented.sh` applies `instrument-signer.patch` to a copy of `ml-dsa.js`, adding five counter increments. Only `harness/attempts.mjs` uses that copy. It verifies every resulting signature with the unmodified library, and all signing latencies come from the unmodified package.
+
+## How to cite
+
+The paper title, authors and software citation are in [CITATION.cff](CITATION.cff).
+
+DOI: added at release v1.0-paper
+
+## Licence
+
+MIT, copyright 2026 Nitin Gupta and Aklavya Raj. [LICENSE](LICENSE)
