@@ -1,6 +1,8 @@
 # Benchmarks for 'Module-Lattice Post-Quantum Cryptography in JavaScript'
 
-This artifact contains the Node.js harness for ML-KEM-768 and ML-DSA-65 in the published `@noble/post-quantum` 0.7.1 package. It includes the five-line signer patch (`instrument-signer.patch`), the dependency lockfile (`package-lock.json`), raw per-sample results, their summary (`benchmark_results.json`), the figure script (`harness/make_figures.py`) and the P1 measurement environment. The operation suite also includes JavaScript and native cryptography baselines.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24985649.svg)](https://doi.org/10.5281/zenodo.24985649)
+
+This artifact contains the Node.js harness for ML-KEM-768 and ML-DSA-65 in the published `@noble/post-quantum` 0.7.1 package. It includes the five-line signer patch (`instrument-signer.patch`), the dependency lockfile (`package-lock.json`), raw per-sample results, their summary (`benchmark_results.json`), the figure script (`harness/make_figures.py`), the P1 measurement environment, the session-2 shared-process results and the P2 browser harness and results. The operation suite also includes JavaScript and native cryptography baselines.
 
 ## Quick start: regenerate the paper's tables and figures (no re-measurement, about one minute)
 
@@ -9,14 +11,15 @@ Run these from the repository root. You need npm and Python 3.10 or newer.
 ```sh
 npm ci
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-npm run tables      # Tables III and IV -> tables/table3.md, tables/table4.md (+ .tex)
-npm run figures     # Fig. 1 and Fig. 2 -> figures-out/fig1.pdf, figures-out/fig2.pdf
-npm run check       # every number printed in the paper vs results/ (OK/MISMATCH)
+npm run tables      # the paper's Tables II-IV -> tables-final/final_table2.tex ... final_table4.tex
+                    # (session-1 columns also -> tables/table3.md, tables/table4.md, named after the draft)
+npm run figures     # Fig. 1 -> figures-out/fig1.pdf (fig2.pdf is an extra plot, not in the paper)
+npm run check       # printed values vs results/ (OK/MISMATCH)
 ```
 
 The measurements used Node.js 22, and `nvm use` reads that version from `.nvmrc`. Newer Node versions also run the quick start, but `npm ci` prints a harmless `EBADENGINE` warning.
 
-`npm run check` compares each value in Tables III–IV and Section VII with `results/summary.json` and then checks that `benchmark_results.json` matches it byte for byte. It reports 65 of 65 values matching and exits with status 1 on any mismatch. Each value is rounded once, directly from full precision. The draft paper printed 0.20 µs for the ML-KEM NTT IQR and 13.41 µs for the rebuilt-control median in Table III. It had rounded the data (0.1947 and 13.4046) to three decimals before rounding to two. The correct values are 0.19 and 13.40, and the paper is being corrected; see `errata` in `tests/expected_paper_values.json`.
+`npm run check` runs three checks and exits with status 1 on any mismatch. It compares 65 session-1 values in Tables II–III and Section VII with `results/summary.json` (65 of 65 match), compares all 117 values of the paper's Tables II–IV with values rebuilt from `results/`, `results/session2/` and `results/p2/` (117 of 117 match), and checks that `benchmark_results.json` matches `results/summary.json` byte for byte. Each value is rounded once, directly from full precision. An earlier draft printed 0.20 µs for the ML-KEM NTT IQR and 13.41 µs for the rebuilt-control median because it rounded the data (0.1947 and 13.4046) twice; the paper prints the correct values, 0.19 and 13.40 (see `errata` in `tests/expected_paper_values.json`).
 
 The original figures use Liberation Serif. If that font is unavailable, Matplotlib uses DejaVu Serif, which changes text widths and legend spacing.
 
@@ -39,13 +42,13 @@ On Linux with Node.js 22, run the session from the repository root:
 cd harness && CORE=2 ./run_session.sh ../results/session2
 ```
 
-It records the environment, runs both equivalence checks, runs all tasks isolated (`isolated/`) and shared (`shared/`), and writes `summary.json` with each median and the shared/isolated ratio. `npm run session2` writes to `results-local/session2/` instead. The measured files will be added under `results/session2/`.
+It records the environment, runs both equivalence checks, runs all tasks isolated (`isolated/`) and shared (`shared/`), and writes `summary.json` with each median and the shared/isolated ratio. `npm run session2` writes to `results-local/session2/` instead. The paper's session-2 files (measured on 2026-12-08) are in `results/session2/`, and `python3 harness/summarize_ops.py results/session2` rebuilds their `summary.json` without measuring again.
 
 ## Platform P2: Node and browsers on the author's laptop
 
 The `browser/` folder runs the ML-KEM-768 and ML-DSA-65 operations and both library NTT kernels in Chrome, in Firefox and in Node.js on the same machine. Where `crypto.subtle` supports ML-KEM-768 and ML-DSA-65 (Chrome 155 or newer), it also times the native Web Crypto versions. Each task is timed in its own new Worker or Node process, with the same batches, warm-up and statistics as `harness/common.mjs`. The page is served with COOP and COEP headers, so it is cross-origin isolated. Every task also records the measured `performance.now()` resolution.
 
-Before a run, close other apps, connect the power adapter, turn off Low Power Mode and keep the benchmark tab in the foreground. macOS cannot pin a process to one core, so these runs are unpinned. On macOS, from the repository root:
+Before a run, close other apps, turn off Low Power Mode and keep the benchmark tab in the foreground. The paper's P2 runs (2026-12-08, in `results/p2/`) were made on battery power with Low Power Mode off; `results/p2/power.txt` records the power state before each browser run. macOS cannot pin a process to one core, so these runs are unpinned. On macOS, from the repository root:
 
 ```sh
 nvm install 22 && nvm use      # or any other way to run Node.js 22
@@ -60,7 +63,9 @@ npm run p2:summary             # prints the table and writes results/p2/summary.
 
 Then commit `results/p2/`. A second run of the same runtime is saved as `chrome-2.json` and so on; nothing is overwritten. For a smoke test, use `P2_QUICK=1 npm run p2:node` and `http://localhost:8080/?autorun=1&quick=1`. Both use N = 20 and write to `results-local/p2-quick/`. Native tasks that a runtime does not support are recorded as `unsupported`.
 
-## Measurement platform (P1)
+## Measurement platforms
+
+Platform P1, session 1 (Tables II–III, session-1 columns, and Section VII):
 
 Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, pinned to core 2.
 Kernel `6.18.44-fc-v1252` (linux).
@@ -69,6 +74,10 @@ Node.js 22.23.5, V8 12.4.254.21-node.57, OpenSSL 3.5.9.
 Recorded from 2026-12-05T16:34:59.388Z through 2026-12-05T16:42:35.090Z.
 
 Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), operating system (Ubuntu 24.04) and CPUID (family 6, model 173).
+
+Platform P1, session 2 (the last two columns of Tables II–III): a second VM of the same type (kernel `6.18.44-fc-v1362`) with the same software, every task pinned to core 2, measured on 2026-12-08; see `results/session2/run.json`.
+
+Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB, Darwin 27.3), Node.js 22.23.5, Chrome 158 and Firefox 162, unpinned and on battery; see `results/p2/`.
 
 ## What each file does
 
@@ -89,8 +98,9 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 | `browser/index.html`, `browser/page.mjs`, `browser/worker.mjs` | Run each P2 task in a new Worker and save the results. |
 | `browser/server.mjs` | Serves the page with COOP/COEP/CORP headers and stores results in `results/p2/`. |
 | `browser/run-node.mjs`, `browser/summarize_p2.py` | Run the P2 tasks in Node.js and summarize all P2 runtimes. |
-| `harness/make_tables.py`, `harness/make_figures.py` | Generate Tables III–IV and Figures 1–2. |
-| `results/`, `figures/`, `tables/` | Hold the archived samples and summary, the paper's original PDFs and tables generated from the archive. |
+| `harness/make_tables.py`, `harness/make_figures.py` | Generate the session-1 columns of Tables II–III (`tables/table3.*` and `tables/table4.*`, named after the draft) and Fig. 1 (plus an extra plot, `fig2.pdf`). |
+| `harness/make_final_tables.py`, `tests/check_final_tables.py` | Rebuild the final paper's Tables II–IV (session-2 columns, P2 browser table) and check them against the printed values. |
+| `results/`, `figures/`, `tables/` | Hold the archived samples and summaries, the archived figure PDFs and tables generated from the archive. |
 | `benchmark_results.json`, `tools/check_copy.py` | Provide and check a byte-for-byte copy of `results/summary.json`. |
 | `reproduce_benchmarks.mjs`, `harness/record_env.mjs` | Run new measurements and record the local environment. |
 | `environment/P1.json`, `environment/P1.md` | Describe the measurement environment used in the paper. |
@@ -108,7 +118,7 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 
 The paper title, authors and software citation are in [CITATION.cff](CITATION.cff).
 
-DOI: added at release v1.0-paper
+Release v1.0-paper is archived on Zenodo with DOI [10.5281/zenodo.24985649](https://doi.org/10.5281/zenodo.24985649). The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
 
 ## Licence
 

@@ -5,9 +5,9 @@
   "scripts": {
     "setup": "./make_instrumented.sh",
     "bench": "cd harness && CORE=${CORE:-2} ./run_all.sh ../results-local",
-    "tables": "python3 harness/make_tables.py results tables",
+    "tables": "python3 harness/make_tables.py results tables && python3 harness/make_final_tables.py results tables-final",
     "figures": "python3 harness/make_figures.py results figures-out",
-    "check": "python3 tests/check_paper_numbers.py results && python3 tools/check_copy.py",
+    "check": "python3 tests/check_paper_numbers.py results && python3 tests/check_final_tables.py results && python3 tools/check_copy.py",
     "reproduce": "node reproduce_benchmarks.mjs --out results-local && python3 harness/make_tables.py results-local tables-local && python3 harness/make_figures.py results-local figures-local",
     "session2": "cd harness && CORE=${CORE:-2} ./run_session.sh ../results-local/session2",
     "p2:node": "node browser/run-node.mjs",
