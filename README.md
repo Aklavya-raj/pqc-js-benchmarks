@@ -120,7 +120,7 @@ Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB), Node.js 22.23.5, C
 
 The paper title, authors and software citation are in [CITATION.cff](CITATION.cff).
 
-Release v1.0.1-paper is the version the paper cites; its version DOI is on its Zenodo record. The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
+Release v1.0.1-paper, the version the paper cites, is archived on Zenodo with DOI [10.5281/zenodo.25304654](https://doi.org/10.5281/zenodo.25304654). The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
 
 Compared with release v1.0-paper (DOI [10.5281/zenodo.24985649](https://doi.org/10.5281/zenodo.24985649)), v1.0.1-paper adds the scripts that rebuild and check the final paper's Tables II–IV (`harness/make_final_tables.py`, `tests/check_final_tables.py`), the P2 run on Node.js 24 and the macOS version of P2, and a layout fix for Fig. 1: the P99 line no longer runs through the legend and the note. The measured data of v1.0-paper are unchanged.
 
