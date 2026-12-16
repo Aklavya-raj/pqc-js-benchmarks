@@ -6,5 +6,5 @@
   ],
   "upload_type": "software",
   "license": "MIT",
-  "description": "This artifact contains the Node.js benchmark harness and raw measurements for ML-KEM-768 and ML-DSA-65 in @noble/post-quantum 0.7.1. It includes the signer instrumentation, measurement environment and scripts for rebuilding the paper's tables and figures."
+  "description": "This artifact contains the Node.js and browser benchmark harnesses and raw measurements for ML-KEM-768 and ML-DSA-65 in @noble/post-quantum 0.7.1: the cloud-VM sessions 1 and 2 and the Apple M1 laptop runs in Node.js 22 and 24, Chrome and Firefox. It includes the signer instrumentation, the measurement environment and the scripts that rebuild and check the paper's Tables II-IV and Fig. 1."
 }

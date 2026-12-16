@@ -1,8 +1,8 @@
 # Benchmarks for 'Module-Lattice Post-Quantum Cryptography in JavaScript'
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24985649.svg)](https://doi.org/10.5281/zenodo.24985649)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24985648.svg)](https://doi.org/10.5281/zenodo.24985648)
 
-This artifact contains the Node.js harness for ML-KEM-768 and ML-DSA-65 in the published `@noble/post-quantum` 0.7.1 package. It includes the five-line signer patch (`instrument-signer.patch`), the dependency lockfile (`package-lock.json`), raw per-sample results, their summary (`benchmark_results.json`), the figure script (`harness/make_figures.py`), the P1 measurement environment, the session-2 shared-process results and the P2 browser harness and results. The operation suite also includes JavaScript and native cryptography baselines.
+This artifact contains the Node.js harness for ML-KEM-768 and ML-DSA-65 in the published `@noble/post-quantum` 0.7.1 package. It includes the five-line signer patch (`instrument-signer.patch`), the dependency lockfile (`package-lock.json`), raw per-sample results, their summary (`benchmark_results.json`), the figure script (`harness/make_figures.py`), the P1 measurement environment, the session-2 shared-process results and the P2 browser harness and results, including one run on Node.js 24. The operation suite also includes JavaScript and native cryptography baselines.
 
 ## Quick start: regenerate the paper's tables and figures (no re-measurement, about one minute)
 
@@ -63,6 +63,8 @@ npm run p2:summary             # prints the table and writes results/p2/summary.
 
 Then commit `results/p2/`. A second run of the same runtime is saved as `chrome-2.json` and so on; nothing is overwritten. For a smoke test, use `P2_QUICK=1 npm run p2:node` and `http://localhost:8080/?autorun=1&quick=1`. Both use N = 20 and write to `results-local/p2-quick/`. Native tasks that a runtime does not support are recorded as `unsupported`.
 
+The Node.js 24 run in Section VII-B of the paper (Node.js 24.24.0, V8 13.6, 2026-12-16, on battery with Low Power Mode off) is `results/p2/node24.json`. It is the same `npm run p2:node` with Node.js 24 first on `PATH`, renamed from `node-2.json`; `npm run p2:summary` lists it as a fourth runtime, `node24`. Its power reading is the `## node24` block of `results/p2/power.txt`, and `results/p2/sw_vers.txt` holds the `sw_vers` output recorded with it.
+
 ## Measurement platforms
 
 Platform P1, session 1 (Tables II–III, session-1 columns, and Section VII):
@@ -77,7 +79,7 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 
 Platform P1, session 2 (the last two columns of Tables II–III): a second VM of the same type (kernel `6.18.44-fc-v1362`) with the same software, every task pinned to core 2, measured on 2026-12-08; see `results/session2/run.json`.
 
-Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB, Darwin 27.3), Node.js 22.23.5, Chrome 158 and Firefox 162, unpinned and on battery; see `results/p2/`.
+Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB), Node.js 22.23.5, Chrome 158 and Firefox 162, unpinned and on battery; see `results/p2/`. According to the laptop's install log (`/var/log/install.log`) and restart times, the Table IV runs (2026-12-08, 18:18–18:22 UTC) ran on macOS 27.3 beta 3, build 26C5056a; the macOS 27.3 release candidate, build 26C60, was installed after them (restart at 19:17 UTC). The Node.js 24 run (2026-12-16) ran on build 26C60, as `results/p2/sw_vers.txt` records. `uname -r` gave 27.3.0 on both builds.
 
 ## What each file does
 
@@ -118,7 +120,9 @@ Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB, Darwin 27.3), Node.
 
 The paper title, authors and software citation are in [CITATION.cff](CITATION.cff).
 
-Release v1.0-paper is archived on Zenodo with DOI [10.5281/zenodo.24985649](https://doi.org/10.5281/zenodo.24985649). The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
+Release v1.0.1-paper is the version the paper cites; its version DOI is on its Zenodo record. The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
+
+Compared with release v1.0-paper (DOI [10.5281/zenodo.24985649](https://doi.org/10.5281/zenodo.24985649)), v1.0.1-paper adds the scripts that rebuild and check the final paper's Tables II–IV (`harness/make_final_tables.py`, `tests/check_final_tables.py`), the P2 run on Node.js 24 and the macOS version of P2, and a layout fix for Fig. 1: the P99 line no longer runs through the legend and the note. The measured data of v1.0-paper are unchanged.
 
 ## Licence
 
