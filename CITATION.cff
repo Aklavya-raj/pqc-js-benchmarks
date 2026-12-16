@@ -10,7 +10,7 @@ authors:
     given-names: Aklavya
     affiliation: Amity School of Engineering and Technology, Amity University, Noida
 version: "v1.0.1-paper"
-doi: 10.5281/zenodo.24985648
+doi: 10.5281/zenodo.25304654
 repository-code: "https://github.com/Aklavya-raj/pqc-js-benchmarks"
 license: MIT
 preferred-citation:
