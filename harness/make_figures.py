@@ -25,8 +25,10 @@ for q, lab in ((np.median(c), 'median'), (np.percentile(c, 95, method='inverted_
 ax.set_xlim(0.3, kmax + 0.7); ax.set_ylim(0, 21)
 ax.set_xlabel('Attempts needed for one signature'); ax.set_ylabel('Share of signatures (%)')
 ax.set_xticks([1, 5, 10, 15, 20, 25, 30])
-ax.legend(frameon=False, fontsize=6.5, loc='upper right', bbox_to_anchor=(1.0, 0.82))
-ax.text(0.98, 0.40, f'measured mean = {c.mean():.2f} attempts\nlargest count = {c.max()} (beyond axis)' if c.max() > kmax else f'measured mean = {c.mean():.2f}', transform=ax.transAxes, ha='right', fontsize=6.5)
+# White, borderless backgrounds keep the P99 line from running through the legend and the note.
+ax.legend(frameon=True, facecolor='white', edgecolor='none', framealpha=1.0, fontsize=6.5, loc='upper right', bbox_to_anchor=(1.0, 0.82))
+ax.text(0.98, 0.40, f'measured mean = {c.mean():.2f} attempts\nlargest count = {c.max()} (beyond axis)' if c.max() > kmax else f'measured mean = {c.mean():.2f}', transform=ax.transAxes, ha='right', fontsize=6.5, linespacing=1.45,
+        bbox=dict(boxstyle='square,pad=0.25', facecolor='white', edgecolor='none'), zorder=4)
 fig.tight_layout(pad=0.3); fig.savefig(os.path.join(OUT, 'fig1.pdf'), metadata={'CreationDate': None, 'ModDate': None}); plt.close(fig)
 # ---- Fig. 2: artifact sizes from Table I
 labels = ['P-256', 'RSA\n2048', 'KEM\n512', 'KEM\n768', 'KEM\n1024', 'DSA\n44', 'DSA\n65', 'DSA\n87']
