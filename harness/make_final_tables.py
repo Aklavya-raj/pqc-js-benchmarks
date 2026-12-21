@@ -1,7 +1,8 @@
-"""Render the final paper's Tables II-IV (session-2 columns and the P2 browser table).
+"""Render the final paper's Tables II-IV (session-2 columns and the P2 table).
 
 Usage: python3 harness/make_final_tables.py results tables
-Reads results/summary.json (session 1), results/session2/summary.json and results/p2/{node,chrome,firefox}.json.
+Reads results/summary.json (session 1), results/session2/summary.json and
+results/p2/{node,node24,chrome,firefox}.json.
 Every value is rounded once, from full precision, with ROUND_HALF_UP.
 """
 import argparse
@@ -22,7 +23,13 @@ LABELS = {
 KERNEL_ORDER = [KERNELS[0][0], KERNELS[1][0], KERNELS[2][0], KERNELS[3][0],
                 'ML-DSA forward NTT (conditional add/sub)', KERNELS[4][0]]
 P2_ROWS = PQ + ['ML-KEM forward NTT (library)', 'ML-DSA forward NTT (library)']
-P2_LABELS = {'ML-KEM forward NTT (library)': 'ML-KEM NTT kernel', 'ML-DSA forward NTT (library)': 'ML-DSA NTT kernel'}
+P2_LABELS = {'ML-KEM-768 encapsulate': 'ML-KEM-768 encaps.', 'ML-KEM-768 decapsulate': 'ML-KEM-768 decaps.',
+             'ML-KEM forward NTT (library)': 'ML-KEM NTT kernel', 'ML-DSA forward NTT (library)': 'ML-DSA NTT kernel'}
+# Columns of Table IV, in the paper's order. Each name is a raw result file in results/p2/.
+# Library: Node.js 22, Node.js 24, Chrome 158, Firefox 162.
+P2_RUNTIMES = ('node', 'node24', 'chrome', 'firefox')
+# Native Web Crypto: Node.js 24 and Chrome 158 (Node.js 22 and Firefox 162 do not offer ML-KEM or ML-DSA there).
+P2_NATIVE = ('node24', 'chrome')
 
 
 def find(ops, group, name):
@@ -53,24 +60,25 @@ def p1_rows(s1, s2, kernels):
 
 def p2_rows(p2dir):
     runs = {rt: {t['id']: t for t in json.loads((p2dir / f'{rt}.json').read_bytes(), parse_float=Decimal)['tasks']}
-            for rt in ('node', 'chrome', 'firefox')}
+            for rt in dict.fromkeys(P2_RUNTIMES + P2_NATIVE)}
 
     def median(rt, task_id, places):
         task = runs[rt].get(task_id)
         if task is None or 'unsupported' in task:
             return '--'
+        if task['unit'] != 'us':
+            raise ValueError(f"{rt}.json, {task_id}: unit {task['unit']!r}, expected 'us'")
         value = Decimal(task['stats']['median']).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
         return f'{value:,}' if places == 0 else format(value, 'f')
 
     rows = []
     for name in P2_ROWS:
-        if name in P2_LABELS:
-            cells = [median(rt, 'kernel:' + name, 2) for rt in ('node', 'chrome', 'firefox')] + ['--']
-            label = P2_LABELS[name]
-        else:
-            cells = [median(rt, 'js:' + name, 0) for rt in ('node', 'chrome', 'firefox')] + [median('chrome', 'native:' + name, 1)]
-            label = name
-        rows.append((name, [label, *cells]))
+        if name in PQ:
+            cells = ([median(rt, 'js:' + name, 0) for rt in P2_RUNTIMES]
+                     + [median(rt, 'native:' + name, 1) for rt in P2_NATIVE])
+        else:  # NTT kernels: Web Crypto has no NTT
+            cells = [median(rt, 'kernel:' + name, 2) for rt in P2_RUNTIMES] + ['--'] * len(P2_NATIVE)
+        rows.append((name, [P2_LABELS.get(name, name), *cells]))
     return rows
 
 
