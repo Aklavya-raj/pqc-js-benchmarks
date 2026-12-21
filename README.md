@@ -19,7 +19,7 @@ npm run check       # printed values vs results/ (OK/MISMATCH)
 
 The measurements used Node.js 22, and `nvm use` reads that version from `.nvmrc`. Newer Node versions also run the quick start, but `npm ci` prints a harmless `EBADENGINE` warning.
 
-`npm run check` runs three checks and exits with status 1 on any mismatch. It compares 65 session-1 values in Tables II–III and Section VII with `results/summary.json` (65 of 65 match), compares all 117 values of the paper's Tables II–IV with values rebuilt from `results/`, `results/session2/` and `results/p2/` (117 of 117 match), and checks that `benchmark_results.json` matches `results/summary.json` byte for byte. Each value is rounded once, directly from full precision. An earlier draft printed 0.20 µs for the ML-KEM NTT IQR and 13.41 µs for the rebuilt-control median because it rounded the data (0.1947 and 13.4046) twice; the paper prints the correct values, 0.19 and 13.40 (see `errata` in `tests/expected_paper_values.json`).
+`npm run check` runs three checks and exits with status 1 on any mismatch. It compares 65 session-1 values in Tables II–III and Section VII with `results/summary.json` (65 of 65 match), compares all 133 values of the paper's Tables II–IV with values rebuilt from `results/`, `results/session2/` and `results/p2/` (133 of 133 match, including both Node.js 24 columns of Table IV), and checks that `benchmark_results.json` matches `results/summary.json` byte for byte. Each value is rounded once, directly from full precision. An earlier draft printed 0.20 µs for the ML-KEM NTT IQR and 13.41 µs for the rebuilt-control median because it rounded the data (0.1947 and 13.4046) twice; the paper prints the correct values, 0.19 and 13.40 (see `errata` in `tests/expected_paper_values.json`).
 
 The original figures use Liberation Serif. If that font is unavailable, Matplotlib uses DejaVu Serif, which changes text widths and legend spacing.
 
@@ -63,7 +63,7 @@ npm run p2:summary             # prints the table and writes results/p2/summary.
 
 Then commit `results/p2/`. A second run of the same runtime is saved as `chrome-2.json` and so on; nothing is overwritten. For a smoke test, use `P2_QUICK=1 npm run p2:node` and `http://localhost:8080/?autorun=1&quick=1`. Both use N = 20 and write to `results-local/p2-quick/`. Native tasks that a runtime does not support are recorded as `unsupported`.
 
-The Node.js 24 run in Section VII-B of the paper (Node.js 24.24.0, V8 13.6, 2026-12-16, on battery with Low Power Mode off) is `results/p2/node24.json`. It is the same `npm run p2:node` with Node.js 24 first on `PATH`, renamed from `node-2.json`; `npm run p2:summary` lists it as a fourth runtime, `node24`. Its power reading is the `## node24` block of `results/p2/power.txt`, and `results/p2/sw_vers.txt` holds the `sw_vers` output recorded with it.
+The Node.js 24 run (Node.js 24.24.0, V8 13.6, 2026-12-16, on battery with Low Power Mode off) is `results/p2/node24.json`; it supplies both Node.js 24 columns of Table IV (the library and native Web Crypto) and the Node.js 24 figures in Section VII-B of the paper. It is the same `npm run p2:node` with Node.js 24 first on `PATH`, renamed from `node-2.json`; `npm run p2:summary` lists it as a fourth runtime, `node24`, and `harness/make_final_tables.py` reads it for Table IV. Its power reading is the `## node24` block of `results/p2/power.txt`, and `results/p2/sw_vers.txt` holds the `sw_vers` output recorded with it. The RQ1 ratios in Section VII-B divide the ML-DSA NTT median by the ML-KEM NTT median in the same Table IV column, the last two rows of `tables-final/final_table4.tex`; for Node.js 24, 32.94 / 4.00 = 8.2.
 
 ## Measurement platforms
 
@@ -79,7 +79,7 @@ Section VI-B of the paper supplies the machine description (cloud VM, 4 vCPUs), 
 
 Platform P1, session 2 (the last two columns of Tables II–III): a second VM of the same type (kernel `6.18.44-fc-v1362`) with the same software, every task pinned to core 2, measured on 2026-12-08; see `results/session2/run.json`.
 
-Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB), Node.js 22.23.5, Chrome 158 and Firefox 162, unpinned and on battery; see `results/p2/`. According to the laptop's install log (`/var/log/install.log`) and restart times, the Table IV runs (2026-12-08, 18:18–18:22 UTC) ran on macOS 27.3 beta 3, build 26C5056a; the macOS 27.3 release candidate, build 26C60, was installed after them (restart at 19:17 UTC). The Node.js 24 run (2026-12-16) ran on build 26C60, as `results/p2/sw_vers.txt` records. `uname -r` gave 27.3.0 on both builds.
+Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB), Node.js 22.23.5, Node.js 24.24.0, Chrome 158 and Firefox 162, unpinned and on battery; see `results/p2/`. According to the laptop's install log (`/var/log/install.log`) and restart times, the Node.js 22, Chrome and Firefox runs of Table IV (2026-12-08, 18:18–18:22 UTC) ran on macOS 27.3 beta 3, build 26C5056a; the macOS 27.3 release candidate, build 26C60, was installed after them (restart at 19:17 UTC). The Node.js 24 run (2026-12-16) ran on build 26C60, as `results/p2/sw_vers.txt` records. `uname -r` gave 27.3.0 on both builds.
 
 ## What each file does
 
@@ -101,7 +101,7 @@ Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB), Node.js 22.23.5, C
 | `browser/server.mjs` | Serves the page with COOP/COEP/CORP headers and stores results in `results/p2/`. |
 | `browser/run-node.mjs`, `browser/summarize_p2.py` | Run the P2 tasks in Node.js and summarize all P2 runtimes. |
 | `harness/make_tables.py`, `harness/make_figures.py` | Generate the session-1 columns of Tables II–III (`tables/table3.*` and `tables/table4.*`, named after the draft) and Fig. 1 (plus an extra plot, `fig2.pdf`). |
-| `harness/make_final_tables.py`, `tests/check_final_tables.py` | Rebuild the final paper's Tables II–IV (session-2 columns, P2 browser table) and check them against the printed values. |
+| `harness/make_final_tables.py`, `tests/check_final_tables.py` | Rebuild the final paper's Tables II–IV (session-2 columns; P2 table with the library in Node.js 22 and 24, Chrome and Firefox, and native Web Crypto in Node.js 24 and Chrome) and check them against the printed values. |
 | `results/`, `figures/`, `tables/` | Hold the archived samples and summaries, the archived figure PDFs and tables generated from the archive. |
 | `benchmark_results.json`, `tools/check_copy.py` | Provide and check a byte-for-byte copy of `results/summary.json`. |
 | `reproduce_benchmarks.mjs`, `harness/record_env.mjs` | Run new measurements and record the local environment. |
@@ -120,7 +120,9 @@ Platform P2 (Table IV): Apple M1 MacBook Air (8 cores, 8 GB), Node.js 22.23.5, C
 
 The paper title, authors and software citation are in [CITATION.cff](CITATION.cff).
 
-Release v1.0.1-paper, the version the paper cites, is archived on Zenodo with DOI [10.5281/zenodo.25304654](https://doi.org/10.5281/zenodo.25304654). The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
+Release v1.0.2-paper is the version the paper cites; its version DOI is on its Zenodo record. The concept DOI [10.5281/zenodo.24985648](https://doi.org/10.5281/zenodo.24985648) always resolves to the latest version.
+
+Compared with release v1.0.1-paper (DOI [10.5281/zenodo.25304654](https://doi.org/10.5281/zenodo.25304654)), v1.0.2-paper changes only how Table IV is rebuilt. `harness/make_final_tables.py` now reads `results/p2/node24.json` and writes both Node.js 24 columns of Table IV, the library and native Web Crypto; v1.0.1-paper's script read only the Node.js 22, Chrome and Firefox files, so it rebuilt Table IV without them. `tests/expected_final_tables.json` gains the Node.js 24 values printed in Table IV (eight library, six native) and its shorter labels `ML-KEM-768 encaps.` and `decaps.`, and `tests/check_final_tables.py` now also fails when a rebuilt table has a different number of columns from the paper. The raw measurements, Fig. 1 and Tables II and III are unchanged.
 
 Compared with release v1.0-paper (DOI [10.5281/zenodo.24985649](https://doi.org/10.5281/zenodo.24985649)), v1.0.1-paper adds the scripts that rebuild and check the final paper's Tables II–IV (`harness/make_final_tables.py`, `tests/check_final_tables.py`), the P2 run on Node.js 24 and the macOS version of P2, and a layout fix for Fig. 1: the P99 line no longer runs through the legend and the note. The measured data of v1.0-paper are unchanged.
 

@@ -20,6 +20,8 @@ def main():
         if [cells[0] for _, cells in rows] != [row[0] for row in paper]:
             print(f'MISMATCH  {key}: row labels differ from the paper'); return 1
         for (_, cells), want in zip(rows, paper):
+            if len(cells) != len(want):
+                print(f'MISMATCH  {key} / {cells[0]}: paper has {len(want) - 1} value columns, rebuilt {len(cells) - 1}'); return 1
             for i, (a, b) in enumerate(zip(cells[1:], want[1:]), 1):
                 total += 1
                 if a != b:
